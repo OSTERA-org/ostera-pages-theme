@@ -102,6 +102,21 @@ The following classes are available inside page content:
 
 If something cannot be read, each element keeps what it holds.
 
+## Visitor Statistics
+
+`assets/js/analytics.js` is loaded on every page, and counts visits to all of the OSTERA sites in one GoatCounter account, at https://ostera.goatcounter.com/. A new site that uses this theme is counted without any setup, as long as its address is ostera.org or one of its subdomains. GoatCounter sets no cookies on these sites and does not store IP addresses.
+
+| What is counted | How it appears in GoatCounter |
+| --- | --- |
+| A page view | The host name and path, such as `/pub.ostera.org/jcs` |
+| A click on a link to a file on an OSTERA site (PDF, DOC, DOCX, ODT, MD, TEX, TXT, or ZIP) | An event, such as `download pub.ostera.org/jcs/v1.0/OSTERA-TS-1000-2026-JCS-v1.0-en.pdf` |
+
+A file that is opened without a click on one of these sites, such as from an email or a search engine, is not counted. When sharing a document, use the address of its page, such as https://pub.ostera.org/jcs/, so the visit is counted.
+
+To leave your own visits out, open https://pub.ostera.org/#toggle-goatcounter and https://wg.ostera.org/#toggle-goatcounter once in each browser you use. Opening an address again turns counting back on.
+
+The GoatCounter script is pinned to one version by its integrity value. To update it, change both values at the top of `assets/js/analytics.js`.
+
 ## Images
 
 | File | Use |
