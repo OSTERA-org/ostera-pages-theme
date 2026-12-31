@@ -32,6 +32,8 @@
 {%- if sv.started or snd -%}{%- assign dev_cls = "done" -%}{%- else -%}{%- assign dev_cls = "todo" -%}{%- endif -%}
 {%- if snd and sv.approved.draft == snd.draft -%}{%- assign ap_cls = "done" -%}{%- else -%}{%- assign ap_cls = "todo" -%}{%- endif -%}
 {%- if sv.published -%}{%- assign pub_cls = "done" -%}{%- else -%}{%- assign pub_cls = "todo" -%}{%- endif -%}
+{%- assign st_ad = nil -%}{%- for d in sv.drafts -%}{%- if d.draft == sv.approved.draft -%}{%- assign st_ad = d -%}{%- endif -%}{%- endfor -%}
+{%- capture st_cond -%}{% if st_ad %}{% include approval-condition.html v=sv d=st_ad %}{% endif %}{%- endcapture -%}
 <ol class="stages">
 <li class="stages__step stages__step--done"><strong>Planned</strong><br>Version {{ sv.version }}</li>
 <li class="stages__step stages__step--{{ dev_cls }}"><strong>In Development</strong><br>{% if sv.started %}Started {{ sv.started }}{% if snd %}<br>{% endif %}{% endif %}{% if snd %}Latest draft <a href="{{ stbase }}{{ snd.draft }}/">{{ snd.name }}</a>, released {{ snd.released }}{% elsif sv.started == nil %}Not yet{% endif %}</li>
@@ -43,6 +45,6 @@
 {%- if rv_count == 0 %}<br>{% if sv.published %}Not recorded here{% else %}Not yet{% endif %}{% endif %}
 {%- for d in sv.drafts %}{% if d.public_review %}<br><a href="{{ stbase }}{{ d.draft }}/">{{ d.name }}</a>: {% include review-status.html p=d.public_review %}{% endif %}{% endfor -%}
 </li>
-<li class="stages__step stages__step--{{ ap_cls }}"><strong>Approved</strong><br>{% if sv.approved.date %}Draft {{ sv.approved.draft }}, approved {{ sv.approved.date }}{% if ap_cls != "done" %}<br>The latest draft is not approved yet{% endif %}{% elsif sv.published %}Not recorded here{% else %}Not yet{% endif %}</li>
+<li class="stages__step stages__step--{{ ap_cls }}"><strong>Approved</strong><br>{% if sv.approved.date %}Draft {{ sv.approved.draft }}, {% if st_cond != "" %}conditionally {% endif %}approved {{ sv.approved.date }}{% if ap_cls != "done" %}<br>The latest draft is not approved yet{% endif %}{% elsif sv.published %}Not recorded here{% else %}Not yet{% endif %}</li>
 <li class="stages__step stages__step--{{ pub_cls }}"><strong>Published</strong><br>{% if sv.published %}{% include published-link.html w=include.w v=sv id=include.id brief=true %}, published {{ sv.published }}{% else %}Not yet{% endif %}</li>
 </ol>

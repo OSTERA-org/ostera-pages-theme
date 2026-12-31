@@ -56,7 +56,8 @@ These includes go with the layouts above, and some can be used on other pages to
 | --- | --- |
 | `work-item-stage.html item=w version=v` | The current stage of one version of a work item (the newest without `version`), worked out by the script from its dates |
 | `work-item-stages.html w=work_item version=v id=id` | The progress bar of one version of a work item: Planned, In Development, Last Call, Public Review, Approved, and Published, each done or not on its own |
-| `review-history.html w=work_item version=v id=id` | The Review History table of one version, one row for each Working Group Last Call and Public Review, and one for the publication |
+| `review-history.html w=work_item version=v id=id` | The Review History table of one version, one row for each Working Group Last Call and Public Review, one for the approval, and one for the publication |
+| `approval-condition.html v=version d=draft` | What a conditional approval depended on, such as `its Public Review`, when the draft was approved before it closed. `approval-row.html` is the row of the approval in the Review History |
 | `published-link.html w=work_item v=version id=id` | A link to the published version at pub.ostera.org, such as `OSTERA TS 1000, Version 1.0`, with a PDF link when `pdf=true`. With `short=true`, the green selector |
 | `review-status.html p=draft.last_call` | The status of one Last Call or Public Review |
 | `draft-switcher.html w=work_item version=v id=id current=draft` | The square selectors for the drafts of one version, with the current draft filled in, and a green one, such as `TS 1000`, for the published version |

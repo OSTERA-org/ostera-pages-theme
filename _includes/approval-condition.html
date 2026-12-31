@@ -1,0 +1,13 @@
+{%- comment -%}
+  What the approval of a draft depended on: "its Working Group Last Call",
+  "its Public Review", or both, when it was approved before they closed, and
+  otherwise nothing. One that was withdrawn does not count.
+  Usage: include approval-condition.html v=version d=approved_draft
+{%- endcomment -%}
+{%- assign ac_date = include.v.approved.date -%}
+{%- assign ac_lc = false -%}{%- assign ac_rv = false -%}
+{%- if ac_date -%}
+{%- if include.d.last_call -%}{%- unless include.d.last_call.withdrawn -%}{%- if ac_date < include.d.last_call.closes -%}{%- assign ac_lc = true -%}{%- endif -%}{%- endunless -%}{%- endif -%}
+{%- if include.d.public_review -%}{%- unless include.d.public_review.withdrawn -%}{%- if ac_date < include.d.public_review.closes -%}{%- assign ac_rv = true -%}{%- endif -%}{%- endunless -%}{%- endif -%}
+{%- endif -%}
+{%- if ac_lc and ac_rv -%}its Last Call and Public Review{%- elsif ac_lc -%}its Last Call{%- elsif ac_rv -%}its Public Review{%- endif -%}

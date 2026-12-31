@@ -1,0 +1,6 @@
+{%- comment -%}
+  The row of the Review History for the approval of a draft.
+  Usage: include approval-row.html v=version d=approved_draft base=address
+{%- endcomment -%}
+{%- capture ar_cond -%}{% include approval-condition.html v=include.v d=include.d %}{%- endcapture -%}
+<tr><td><a href="{{ include.base }}v{{ include.v.version }}/{{ include.d.draft }}/">{{ include.d.name }}</a></td><td>Approval</td><td>{{ include.v.approved.date }}</td><td><strong>Approved</strong>{% if ar_cond != "" %}<br><span class="review-history__note">Conditional on no changes from {{ ar_cond }}</span>{% endif %}</td></tr>

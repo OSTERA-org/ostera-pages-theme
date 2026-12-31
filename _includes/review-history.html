@@ -1,29 +1,39 @@
 {%- comment -%}
   The Review History of one version: one row for each Working Group Last
-  Call and Public Review, newest first, and one above them for the published
-  version. An outcome that starts with
+  Call and Public Review, newest first, one above them for the published
+  version, and one for the approval, in order of its date. An approval
+  before a Last Call or Public Review of its draft closed is conditional on
+  there being no changes (see approval-condition.html). An outcome that starts with
   https:// is shown as a link, and any other outcome as text. Usage:
   include review-history.html w=work_item id=work_item_id version=v
 {%- endcomment -%}
 {%- assign hbase = "/work-items/" | append: include.id | append: "/" | relative_url -%}
 {%- assign hcount = 0 -%}
 {%- for hd in include.version.drafts -%}{%- if hd.last_call or hd.public_review -%}{%- assign hcount = hcount | plus: 1 -%}{%- endif -%}{%- endfor -%}
-{%- if hcount > 0 or include.version.published %}
+{%- if hcount > 0 or include.version.published or include.version.approved.date %}
 <table class="review-history">
 <thead><tr><th>Document</th><th>Step</th><th>Date</th><th>Status</th></tr></thead>
 <tbody>
 {%- if include.version.published %}
-<tr><td>{% include published-link.html w=include.w v=include.version id=include.id %}</td><td>Publication</td><td>{{ include.version.published }}</td><td><strong>Published</strong><br><span class="review-history__note">The publication date is the date it was approved</span></td></tr>
+<tr><td>{% include published-link.html w=include.w v=include.version id=include.id %}</td><td>Publication</td><td>{{ include.version.published }}</td><td><strong>Published</strong></td></tr>
 {%- endif %}
 {%- assign hdrafts = include.version.drafts | reverse %}
 {%- assign hsteps = "public_review,last_call" | split: "," %}
 {%- for hd in hdrafts %}
+{%- assign hap = false %}
+{%- if include.version.approved.date and include.version.approved.draft == hd.draft %}{% assign hap = true %}{% endif %}
 {%- for hs in hsteps %}
 {%- assign hp = hd[hs] %}
+{%- if hap and hp and include.version.approved.date >= hp.opens %}{% assign hap = false %}
+{% include approval-row.html v=include.version d=hd base=hbase %}
+{%- endif %}
 {%- if hp %}
 <tr><td><a href="{{ hbase }}v{{ include.version.version }}/{{ hd.draft }}/">{{ hd.name }}</a></td><td>{% if hs == "last_call" %}Working Group Last Call{% else %}Public Review{% endif %}</td><td>{{ hp.opens }} through {{ hp.closes }}</td><td>{% include review-status.html p=hp %}{% if hp.outcome and hp.outcome != "" %}<br>{% assign hout = hp.outcome | slice: 0, 8 %}{% if hout == "https://" %}<a href="{{ hp.outcome }}">Outcome</a>{% else %}<span class="review-history__note">Outcome: {{ hp.outcome | escape }}</span>{% endif %}{% endif %}{% if hp.recorded and hp.recorded != "" %}<br><span class="review-history__note">Recorded on {{ hp.recorded }}, after it was held</span>{% endif %}</td></tr>
 {%- endif %}
 {%- endfor %}
+{%- if hap %}
+{% include approval-row.html v=include.version d=hd base=hbase %}
+{%- endif %}
 {%- endfor %}
 </tbody>
 </table>
