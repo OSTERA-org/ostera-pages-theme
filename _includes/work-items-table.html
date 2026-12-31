@@ -1,0 +1,54 @@
+{%- comment -%}
+  One of the two tables of the Work Items page (see work-items-page.html).
+  Usage: include work-items-table.html published=false
+  The versions in development, or, with published=true, the published ones.
+  Each work item is its own <tbody>, so all of its rows share one
+  background. Each version has its own row, newest first. A version number
+  opens the page of its latest draft, with that version's drafts,
+  progress, and Review History, and the work item's name opens its newest
+  version. The Stage is worked out from the dates when the page is viewed
+  (see work-item-stage.html).
+{%- endcomment -%}
+<table class="work-items">
+<thead><tr><th>Work Item</th><th>Version</th>{% if include.published %}<th>Published Document</th><th>Publication Date</th>{% else %}<th>Latest Draft</th><th>Stage</th>{% endif %}<th>GitHub</th></tr></thead>
+{%- for pair in site.data.work_items %}
+{%- assign id = pair[0] %}
+{%- assign w = pair[1] %}
+{%- assign page_url = "/work-items/" | append: id | append: "/" | relative_url %}
+{%- assign folder = "03-Work-Items/" | append: id | append: "/" %}
+{%- assign rversions = w.versions | reverse %}
+{%- assign vcount = 0 %}
+{%- for v in rversions %}{% assign v_out = false %}{% if v.published %}{% assign v_out = true %}{% endif %}{% if v_out == include.published %}{% assign vcount = vcount | plus: 1 %}{% endif %}{% endfor %}
+{%- if vcount > 0 %}
+{%- assign row = 0 %}
+<tbody>
+{%- for v in rversions %}
+{%- assign v_out = false %}
+{%- if v.published %}{% assign v_out = true %}{% endif %}
+{%- if v_out == include.published %}
+{%- assign row = row | plus: 1 %}
+{%- assign d = v.drafts | last %}
+{%- assign version_url = page_url %}
+{%- if d %}{% assign version_url = page_url | append: "v" | append: v.version | append: "/" | append: d.draft | append: "/" %}{% endif %}
+<tr>
+{%- if row == 1 %}
+<td rowspan="{{ vcount }}"><a href="{% if include.published %}{{ version_url }}{% else %}{{ page_url }}{% endif %}">{{ w.name }}</a>{% if w.number and w.number != "" %}<span class="work-item__number">{{ w.number }}</span>{% endif %}</td>
+{%- endif %}
+<td>{% if d %}<a href="{{ version_url }}">{{ v.version }}</a>{% else %}{{ v.version }}{% endif %}</td>
+{%- if include.published %}
+<td>{% include published-link.html w=w v=v id=id pdf=true %}</td>
+<td>{{ v.published }}</td>
+{%- else %}
+<td>{% if d %}<a href="{{ version_url }}">{{ d.name }}</a> {% include draft-files.html d=d v=v.version id=id %}{% else %}None yet{% endif %}</td>
+<td>{% include work-item-stage.html item=w version=v %}</td>
+{%- endif %}
+{%- if row == 1 %}
+<td class="work-items__github" rowspan="{{ vcount }}"><a class="github-link" href="{{ site.repo_url }}tree/main/{{ folder }}" aria-label="{{ folder }} on GitHub" title="{{ folder }} on GitHub">{% include github-icon.html %}</a></td>
+{%- endif %}
+</tr>
+{%- endif %}
+{%- endfor %}
+</tbody>
+{%- endif %}
+{%- endfor %}
+</table>

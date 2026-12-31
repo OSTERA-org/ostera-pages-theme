@@ -1,7 +1,30 @@
 {%- comment -%}
   The body of the Publications page of a Working Group site.
   Usage: include publications-page.html, in 06-Website/publications.md
+  Lists every published version of the Working Group's work items, newest
+  version first, from site.data.work_items.
 {%- endcomment -%}
-Approved final deliverables of this Working Group are published at [{{ site.publications_url | remove: 'https://' }}]({{ site.publications_url }}).
+{%- assign pp_count = 0 -%}
+{%- for pair in site.data.work_items -%}{%- for v in pair[1].versions -%}{%- if v.published -%}{%- assign pp_count = pp_count | plus: 1 -%}{%- endif -%}{%- endfor -%}{%- endfor -%}
+{% if pp_count > 0 -%}
+<table>
+<thead><tr><th>Document</th><th>Title</th><th>Publication Date</th></tr></thead>
+<tbody>
+{%- for pair in site.data.work_items %}
+{%- assign id = pair[0] %}
+{%- assign w = pair[1] %}
+{%- assign rversions = w.versions | reverse %}
+{%- for v in rversions %}
+{%- if v.published %}
+<tr><td>{% include published-link.html w=w v=v id=id pdf=true %}</td><td>{{ w.name | escape }}</td><td>{{ v.published }}</td></tr>
+{%- endif %}
+{%- endfor %}
+{%- endfor %}
+</tbody>
+</table>
 
+The publication date is the date the document was approved. The publications of every Working Group are at [{{ site.publications_url | remove: 'https://' | remove: '/' }}]({{ site.publications_url }}).
+{% else -%}
+This Working Group has not published any documents yet. Its approved final deliverables will be listed here, and published at [{{ site.publications_url | remove: 'https://' | remove: '/' }}]({{ site.publications_url }}).
+{% endif %}
 Documents that are still in development are listed on the [Work Items]({{ '/work-items/' | relative_url }}) page.

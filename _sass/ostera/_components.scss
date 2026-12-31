@@ -325,7 +325,8 @@
 }
 
 // The drafts of one version as squares (01, 02, ...), each a link to that
-// draft's page; the current draft is filled in.
+// draft's page; the current draft is filled in. The published version
+// comes last, in green.
 .draft-switcher {
   display: flex;
   flex-wrap: wrap;
@@ -359,6 +360,19 @@ a.draft-switcher__draft:focus {
 .draft-switcher__draft--current {
   background: $ostera-navy;
   color: $ostera-white;
+}
+
+a.draft-switcher__draft--published,
+a.draft-switcher__draft--published:hover,
+a.draft-switcher__draft--published:focus {
+  background: $ostera-green;
+  border-color: $ostera-green;
+  color: $ostera-white;
+}
+
+a.draft-switcher__draft--published:hover,
+a.draft-switcher__draft--published:focus {
+  text-decoration: underline;
 }
 
 // The formats of a draft (PDF, DOCX, MD), as small links after its name.

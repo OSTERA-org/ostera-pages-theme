@@ -14,8 +14,8 @@
 // 2. Progress. In a progress list (<ol class="stages">), the theme marks the
 //    Last Call and Public Review steps with stages__step--review. Each of
 //    them is shown as current while one of its Last Calls or reviews is
-//    open, as done once one of them has opened, and otherwise as not done
-//    yet. The steps are separate: none of them waits for another.
+//    open, as done once one of them has closed, and otherwise as not done
+//    yet. One that was withdrawn does not count. The steps are separate: none of them waits for another.
 //
 // 3. Stage. Each <span class="work-item-stage"> carries the dates of the
 //    latest draft of one version of a work item (data-lc-opens,
@@ -73,7 +73,7 @@
       var spans = Array.prototype.slice.call(step.querySelectorAll(".review-status"));
       if (spans.length === 0) { return; }
       var cls = spans.some(function (el) { return state(el) === "open"; }) ? "current" :
-        spans.some(function (el) { return state(el) !== "upcoming"; }) ? "done" : "todo";
+        spans.some(function (el) { return state(el) === "closed"; }) ? "done" : "todo";
       step.classList.remove("stages__step--current", "stages__step--done", "stages__step--todo");
       step.classList.add("stages__step--" + cls);
     });

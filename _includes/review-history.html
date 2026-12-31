@@ -1,16 +1,20 @@
 {%- comment -%}
   The Review History of one version: one row for each Working Group Last
-  Call and Public Review, newest first. An outcome that starts with
+  Call and Public Review, newest first, and one above them for the published
+  version. An outcome that starts with
   https:// is shown as a link, and any other outcome as text. Usage:
-  include review-history.html id=work_item_id version=v
+  include review-history.html w=work_item id=work_item_id version=v
 {%- endcomment -%}
 {%- assign hbase = "/work-items/" | append: include.id | append: "/" | relative_url -%}
 {%- assign hcount = 0 -%}
 {%- for hd in include.version.drafts -%}{%- if hd.last_call or hd.public_review -%}{%- assign hcount = hcount | plus: 1 -%}{%- endif -%}{%- endfor -%}
-{%- if hcount > 0 %}
+{%- if hcount > 0 or include.version.published %}
 <table class="review-history">
-<thead><tr><th>Draft</th><th>Step</th><th>Period</th><th>Status</th></tr></thead>
+<thead><tr><th>Document</th><th>Step</th><th>Date</th><th>Status</th></tr></thead>
 <tbody>
+{%- if include.version.published %}
+<tr><td>{% include published-link.html w=include.w v=include.version id=include.id %}</td><td>Publication</td><td>{{ include.version.published }}</td><td><strong>Published</strong><br><span class="review-history__note">The publication date is the date it was approved</span></td></tr>
+{%- endif %}
 {%- assign hdrafts = include.version.drafts | reverse %}
 {%- assign hsteps = "public_review,last_call" | split: "," %}
 {%- for hd in hdrafts %}

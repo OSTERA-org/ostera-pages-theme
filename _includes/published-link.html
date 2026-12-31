@@ -1,0 +1,31 @@
+{%- comment -%}
+  A link to the published version of one version of a work item, at
+  pub.ostera.org, such as "OSTERA TS 1000, Version 1.0".
+  Usage: include published-link.html w=work_item v=version id=work_item_id
+  With pdf=true, a small PDF link follows it, like the ones after a draft.
+  With brief=true, the link does not say OSTERA, for the Progress Bar.
+  With short=true, it is the last of the squares of a version's drafts, and
+  only says the number, such as "TS 1000".
+  The type comes from the name of the version's latest draft, because the
+  next version can have another type, such as a Standard. The name of the
+  PDF follows the file names of pub.ostera.org.
+{%- endcomment -%}
+{%- assign pl_draft = include.v.drafts | last -%}
+{%- assign pl_type = include.w.type -%}
+{%- if pl_draft -%}{%- assign pl_parts = pl_draft.name | split: "-" -%}{%- assign pl_type = pl_parts[1] | upcase -%}{%- endif -%}
+{%- assign pl_base = "https://pub.ostera.org/" | append: include.id | append: "/v" | append: include.v.version | append: "/" -%}
+{%- if include.w.number and include.w.number != "" -%}
+{%- assign pl_number = include.w.number | split: " " | last -%}
+{%- assign pl_year = include.v.published | slice: 0, 4 -%}
+{%- assign pl_id = include.id | upcase -%}
+{%- if include.short -%}
+<a class="draft-switcher__draft draft-switcher__draft--published" href="{{ pl_base }}" title="The published version">{{ pl_type }} {{ pl_number }}</a>
+{%- else -%}
+<a href="{{ pl_base }}">{% unless include.brief %}OSTERA {% endunless %}{{ pl_type }} {{ pl_number }}, Version&nbsp;{{ include.v.version }}</a>
+{%- if include.pdf %} <span class="draft-files"><a class="draft-files__format" href="{{ pl_base }}OSTERA-{{ pl_type }}-{{ pl_number }}-{{ pl_year }}-{{ pl_id }}-v{{ include.v.version }}-en.pdf" title="The published PDF">PDF</a></span>{% endif -%}
+{%- endif -%}
+{%- elsif include.short -%}
+<a class="draft-switcher__draft draft-switcher__draft--published" href="{{ pl_base }}" title="The published version">Published</a>
+{%- else -%}
+<a href="{{ pl_base }}">Version {{ include.v.version }}</a>
+{%- endif -%}

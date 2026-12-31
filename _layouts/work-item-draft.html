@@ -13,11 +13,13 @@ layout: default
   Everything on it is about this draft's version: the squares at the top
   move between the drafts of this version, and the Stage, the Progress,
   and the Review History are this version's. Another version is chosen on
-  the Work Items page.
+  the Work Items page. When another version is the latest one that is
+  published, the page also links to that one.
 {%- endcomment -%}
 {%- assign id = page.work_item -%}
 {%- assign w = site.data.work_items[id] -%}
-{%- for cv in w.versions -%}{%- if cv.version == page.version -%}{%- assign v = cv -%}{%- endif -%}{%- endfor -%}
+{%- for cv in w.versions -%}{%- if cv.version == page.version -%}{%- assign v = cv -%}{%- endif -%}{%- if cv.published -%}{%- assign lpv = cv -%}{%- endif -%}{%- endfor -%}
+{%- if lpv and lpv.version == v.version -%}{%- assign lpv = nil -%}{%- endif -%}
 {%- for cd in v.drafts -%}{%- if cd.draft == page.draft -%}{%- assign d = cd -%}{%- endif -%}{%- endfor -%}
 {%- assign wbase = "/work-items/" | append: id | append: "/" | relative_url -%}
 {%- assign vbase = wbase | append: "v" | append: v.version | append: "/" -%}
@@ -34,13 +36,19 @@ layout: default
 <section class="band">
   <div class="wrap">
     <div class="prose">
-<p class="review-banner"><strong>Stage:</strong> {% include work-item-stage.html item=w version=v %}</p>
+<p class="review-banner"><strong>Stage:</strong> {% include work-item-stage.html item=w version=v %}{% if v.published %}<br>{% if lpv %}This is a draft of {% include published-link.html w=w v=v id=id %}, which is now published.{% else %}This is a draft of a document that is now published. Please use the published version, {% include published-link.html w=w v=v id=id %}.{% endif %}{% endif %}{% if lpv %}<br>The latest published version is {% include published-link.html w=w v=lpv id=id %}.{% endif %}</p>
 
 <p>{{ w.summary }}</p>
 
-{% include draft-switcher.html id=id version=v current=d.draft %}
+{% include draft-switcher.html w=w id=id version=v current=d.draft %}
 
 <ul>
+{%- if v.published %}
+<li><strong>Published Version:</strong> {% include published-link.html w=w v=v id=id pdf=true %}, published {{ v.published }}</li>
+{%- endif %}
+{%- if lpv %}
+<li><strong>Latest Published Version:</strong> {% include published-link.html w=w v=lpv id=id pdf=true %}, published {{ lpv.published }}</li>
+{%- endif %}
 <li><strong>Draft:</strong> {{ d.name }} {% include draft-files.html d=d v=v.version id=id %}</li>
 {%- unless latest.draft == d.draft %}
 <li><strong>Latest Draft:</strong> <a href="{{ vbase }}{{ latest.draft }}/">{{ latest.name }}</a></li>
@@ -54,9 +62,6 @@ layout: default
 {%- endif %}
 <li><strong>Document Type:</strong> {% include type-name.html code=w.type %}</li>
 <li><strong>Version:</strong> {{ v.version }}</li>
-{%- if v.published %}
-<li><strong>Published:</strong> <a href="https://pub.ostera.org/{{ id }}/v{{ v.version }}/">{% if w.number and w.number != "" %}{{ w.number }}, {% endif %}Version {{ v.version }}</a>, on {{ v.published }}</li>
-{%- endif %}
 <li><strong>Folder:</strong> <a href="{{ site.repo_url }}tree/main/{{ folder }}">{{ folder }}</a> <a class="github-link" href="{{ site.repo_url }}tree/main/{{ folder }}" aria-label="{{ folder }} on GitHub" title="{{ folder }} on GitHub">{% include github-icon.html %}</a></li>
 </ul>
 {%- if d.citation and d.citation != "" %}
@@ -67,10 +72,10 @@ layout: default
 {%- endif %}
 
 <h2>Progress</h2>
-{% include work-item-stages.html version=v id=id %}
+{% include work-item-stages.html w=w version=v id=id %}
 
 <h2>Review History</h2>
-{% include review-history.html id=id version=v %}
+{% include review-history.html w=w id=id version=v %}
 
 {%- if d.changes and d.changes != "" %}
 
@@ -80,6 +85,12 @@ layout: default
 {%- endif %}
 
 <h2>Files</h2>
+{%- if v.published %}
+
+<p><strong>Published version:</strong> {% include published-link.html w=w v=v id=id pdf=true %}</p>
+
+<p><strong>This draft:</strong></p>
+{%- endif %}
 
 <ul>
 {%- for f in d.files %}
@@ -102,7 +113,7 @@ layout: default
 
 <pre><code>shasum -a 512 {{ d.file }}</code></pre>
 
-{% include how-to-comment.html name=d.name %}
+{% include how-to-comment.html name=d.name published=v.published %}
     </div>
   </div>
 </section>

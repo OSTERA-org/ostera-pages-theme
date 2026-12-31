@@ -1,9 +1,20 @@
 {%- comment -%}
   How to comment on a draft, for a draft page.
   Usage: include how-to-comment.html name=draft_name
+  With published=true, how to report an error in the published version.
 {%- endcomment -%}
 <h2>How to Comment</h2>
 
+{% if include.published -%}
+<p>This version is published, so its drafts are closed for comments. To report an error in the published version:</p>
+
+<ul>
+<li>open an issue in the <a href="https://github.com/OSTERA-org/publications/issues">OSTERA Publications repository</a>, or</li>
+<li>send an email to <a href="mailto:secretariat@ostera.org">secretariat@ostera.org</a>.</li>
+</ul>
+
+<p>Please include the document number, the version, and the section. To suggest something for the next version, open an issue in the <a href="{{ site.repo_url }}issues/new/choose">{{ site.short_title }} repository</a>.</p>
+{%- else -%}
 <p>Anyone may comment on a draft during its Public Review, even if they are not a member of OSTERA. To comment:</p>
 
 <ul>
@@ -12,6 +23,7 @@
 </ul>
 
 <p>Please include the draft name and the section your comment is about.</p>
+{%- endif %}
 
 {% comment %}BEGIN STANDARD TEXT{% endcomment %}
 
@@ -21,4 +33,4 @@
 
 {% comment %}END STANDARD TEXT{% endcomment %}
 
-<p>Drafts are works in progress. They have not been approved by OSTERA and <strong>MUST NOT</strong> be cited as OSTERA publications. Approved documents are published at <a href="https://pub.ostera.org/">pub.ostera.org</a>.</p>
+<p>Drafts are works in progress. They have not been approved by OSTERA and <strong>MUST NOT</strong> be cited as OSTERA publications. {% if include.published %}Please cite the published version instead. {% endif %}Approved documents are published at <a href="https://pub.ostera.org/">pub.ostera.org</a>.</p>
