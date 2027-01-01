@@ -117,6 +117,19 @@ To leave your own visits out, open https://pub.ostera.org/#toggle-goatcounter an
 
 The GoatCounter script is pinned to one version by its integrity value. To update it, change both values at the top of `assets/js/analytics.js`.
 
+## Sitemap
+
+`assets/sitemap.xml` gives every site that uses this theme a list of its pages for search engines, served at `/sitemap.xml`. It is written again each time a site is built, so nothing needs to be edited when a page or document is added.
+
+| Site | Address to Submit in Google Search Console |
+| --- | --- |
+| pub.ostera.org | https://pub.ostera.org/sitemap.xml |
+| wg.ostera.org and every Working Group site | https://wg.ostera.org/sitemap-index.xml |
+
+The second address lists the sitemap of each Working Group with `website: true` in `docs/_data/working_groups.yml`, and is built by `docs/sitemap-index.xml` in the ostera-org-working-groups.github.io repository. Each address is submitted only once.
+
+PDF files are listed only for pub.ostera.org, so search engines are not pointed at the draft files on the Working Group sites. To leave a page out, add `sitemap: false` to its front matter. This does not stop a search engine from finding the page in another way.
+
 ## Images
 
 | File | Use |

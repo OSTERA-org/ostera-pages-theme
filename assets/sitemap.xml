@@ -1,0 +1,33 @@
+---
+layout: null
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+{%- comment -%}
+  The list of this site's pages for search engines, served at /sitemap.xml.
+  It is written again each time the site is built, for every site that uses
+  this theme, so it is never edited by hand.
+
+  Left out: the page not found page, the address of a work item (layout
+  work-item), because it only opens the page of the latest draft, and any
+  page with sitemap: false in its front matter. PDF files are listed only on
+  the publications site (ostera_section: pub), so search engines are not
+  pointed at the draft files on the Working Group sites.
+{%- endcomment %}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- assign pages = site.pages | sort: "url" -%}
+{%- for p in pages -%}
+{%- assign last = p.url | slice: -1 -%}
+{%- assign ext = p.url | slice: -5, 5 -%}
+{%- if last != "/" and ext != ".html" -%}{%- continue -%}{%- endif -%}
+{%- if p.url == "/404.html" or p.layout == "work-item" or p.sitemap == false -%}{%- continue -%}{%- endif %}
+  <url><loc>{{ p.url | absolute_url | xml_escape }}</loc></url>
+{%- endfor -%}
+{%- if site.ostera_section == "pub" -%}
+{%- for f in site.static_files -%}
+{%- if f.extname == ".pdf" %}
+  <url><loc>{{ f.path | absolute_url | xml_escape }}</loc></url>
+{%- endif -%}
+{%- endfor -%}
+{%- endif %}
+</urlset>
